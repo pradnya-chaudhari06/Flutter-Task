@@ -5,13 +5,19 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   group('AppTheme', () {
     test(
-      'configures Crisp Slate Utility colors and input focusedErrorBorder',
+      'configures light Soft Neumorphic colors and input focusedErrorBorder',
       () {
         final theme = AppTheme.light;
 
         expect(theme.useMaterial3, isTrue);
-        expect(theme.colorScheme.primary, const Color(0xFF1D4ED8));
-        expect(theme.scaffoldBackgroundColor, const Color(0xFFF8FAFC));
+        expect(theme.brightness, Brightness.light);
+        expect(theme.colorScheme.primary, AppPalette.accentPrimary);
+        expect(theme.scaffoldBackgroundColor, AppPalette.mainBackground);
+        expect(
+          theme.inputDecorationTheme.fillColor,
+          AppPalette.surfaceRecessed,
+        );
+        expect(theme.extension<NeumorphicColors>(), NeumorphicColors.light);
 
         final focusedError = theme.inputDecorationTheme.focusedErrorBorder;
         expect(focusedError, isA<OutlineInputBorder>());
@@ -22,6 +28,33 @@ void main() {
           outline.borderRadius,
           BorderRadius.circular(AppSpacing.radiusMd),
         );
+      },
+    );
+
+    test(
+      'configures dark Soft Neumorphic slate palette, contrast, and extension',
+      () {
+        final theme = AppTheme.dark;
+
+        expect(theme.useMaterial3, isTrue);
+        expect(theme.brightness, Brightness.dark);
+        expect(theme.colorScheme.primary, AppDarkPalette.accentPrimary);
+        expect(theme.scaffoldBackgroundColor, AppDarkPalette.mainBackground);
+        expect(
+          theme.inputDecorationTheme.fillColor,
+          AppDarkPalette.surfaceRecessed,
+        );
+        expect(
+          theme.dialogTheme.backgroundColor,
+          AppDarkPalette.surfacePrimary,
+        );
+        expect(theme.extension<NeumorphicColors>(), NeumorphicColors.dark);
+
+        final focusedError = theme.inputDecorationTheme.focusedErrorBorder;
+        expect(focusedError, isA<OutlineInputBorder>());
+        final outline = focusedError! as OutlineInputBorder;
+        expect(outline.borderSide.color, AppDarkPalette.softRoseInk);
+        expect(outline.borderSide.width, 1.5);
       },
     );
 
@@ -36,21 +69,22 @@ void main() {
         ),
       );
 
-      expect(theme.dialogTheme.backgroundColor, const Color(0xFFFFFFFF));
+      expect(theme.dialogTheme.backgroundColor, AppPalette.surfacePrimary);
       expect(
         theme.dialogTheme.shape,
         RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+          side: const BorderSide(color: AppPalette.borderSubtle),
         ),
       );
 
       expect(
         theme.floatingActionButtonTheme.backgroundColor,
-        const Color(0xFF1D4ED8),
+        AppPalette.accentPrimary,
       );
       expect(
         theme.floatingActionButtonTheme.foregroundColor,
-        const Color(0xFFFFFFFF),
+        AppPalette.surfacePrimary,
       );
     });
   });

@@ -35,13 +35,17 @@ void main() {
         await tester.pumpWidget(
           wrap(ContactAvatar(contact: _avatarContact('uuid-alpha'))),
         );
-        final container1 = tester.widget<Container>(find.byType(Container));
+        final container1 = tester.widget<Container>(
+          find.byType(Container).last,
+        );
         final color1 = (container1.decoration! as BoxDecoration).color;
 
         await tester.pumpWidget(
           wrap(ContactAvatar(contact: _avatarContact('uuid-alpha'))),
         );
-        final container2 = tester.widget<Container>(find.byType(Container));
+        final container2 = tester.widget<Container>(
+          find.byType(Container).last,
+        );
         final color2 = (container2.decoration! as BoxDecoration).color;
         expect(color1, color2);
 

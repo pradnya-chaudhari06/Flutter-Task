@@ -49,7 +49,7 @@ lib/
 │   ├── providers.dart                   # Riverpod DI wiring (DB, Dio, repos, use cases)
 │   ├── router.dart                      # go_router route definitions
 │   ├── sync_lifecycle_scope.dart        # Startup & app-resume sync trigger
-│   └── theme/app_theme.dart             # Crisp Slate Utility Material 3 theme & tokens
+│   └── theme/app_theme.dart             # Soft Neumorphic Material 3 theme & tokens
 ├── core/
 │   ├── constants/app_constants.dart     # Page size (20), debounce (350ms), backoff bounds
 │   ├── errors/                          # Sealed AppFailure hierarchy & Result<T>
@@ -69,7 +69,7 @@ lib/
 └── presentation/
     ├── controllers/                     # ContactsList, ContactDetail, ContactForm, ContactDelete, ContactRetry
     ├── screens/                         # ContactsListScreen, ContactDetailScreen, ContactFormScreen
-    └── widgets/                         # ContactAvatar, ContactListTile, SyncStatusBadge, shared views
+    └── widgets/                         # NeumorphicSurfaces, ContactAvatar, ContactListTile, SyncStatusBadge, shared views
 ```
 
 ---
@@ -141,7 +141,7 @@ flutter build apk --debug
 ## Testing & Coverage
 
 - **Single documented test command**: `flutter test`
-- **Final verified test count**: **219 / 219 passing** (`exit code 0`), covering:
+- **Final verified test count**: **222 / 222 passing** (`exit code 0`), covering:
   - **Domain (`lib/domain/`)**: Entity behavior, pure-Dart validation/normalization, and all 6 use cases.
   - **Data & Sync (`lib/data/`)**: Drift schema/indexes/foreign keys, `ContactsDao` escaped `LIKE` search & join status derivation, `ContactRepositoryImpl` transactional coalescing & remote reconciliation, `DummyJsonContactsRemoteDataSource` & DTOs, `SyncEngine` FIFO/backoff/recovery/disposal, and file-backed SQLite DB recreation.
   - **Presentation & Integration**: Riverpod providers, all 5 presentation controllers/providers, `ContactsListScreen`, `ContactDetailScreen`, `ContactFormScreen`, `SyncStatusBadge`, shared UI primitives, responsive `320x568` (`2.0x` textScale) & `1024x768` layouts, and `test/integration/app_end_to_end_test.dart`.

@@ -12,12 +12,20 @@ class ContactsManagerApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
+    final themeMode = ref.watch(themeModeProvider);
+    final disableAnimations =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
     return SyncLifecycleScope(
       child: MaterialApp.router(
         title: AppConstants.appTitle,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: themeMode,
+        themeAnimationDuration: disableAnimations
+            ? Duration.zero
+            : const Duration(milliseconds: 200),
         routerConfig: router,
       ),
     );

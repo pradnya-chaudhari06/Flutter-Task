@@ -1,5 +1,8 @@
 import 'package:contacts_manager/app/theme/app_theme.dart';
 import 'package:contacts_manager/core/errors/app_failure.dart';
+import 'package:contacts_manager/presentation/widgets/app_centered_state_view.dart';
+import 'package:contacts_manager/presentation/widgets/app_status_banner.dart';
+import 'package:contacts_manager/presentation/widgets/neumorphic_surfaces.dart';
 import 'package:flutter/material.dart';
 
 /// Initial loading indicator shown while first contacts page or cache loads.
@@ -12,17 +15,31 @@ class ContactsLoadingView extends StatelessWidget {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const CircularProgressIndicator(),
-            const SizedBox(height: AppSpacing.lg),
-            Text(
-              'Loading contacts...',
-              style: theme.textTheme.bodyMedium,
-              textAlign: TextAlign.center,
-            ),
-          ],
+        child: NeumorphicSurface(
+          style: NeumorphicStyle.raised,
+          borderRadius: AppSpacing.radiusXl,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.xl + 8,
+            vertical: AppSpacing.xl,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(
+                width: 32,
+                height: 32,
+                child: CircularProgressIndicator(strokeWidth: 2.8),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              Text(
+                'Loading contacts...',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -37,10 +54,13 @@ class ContactsOfflineEmptyView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _CenteredStateScaffold(
+    final colors = NeumorphicColors.of(context);
+    return AppCenteredStateView(
       icon: Icons.cloud_off_outlined,
+      iconColor: colors.localOnly,
+      iconBackgroundColor: colors.localOnlyBg,
       title: "You're offline",
-      message:
+      description:
           'No contacts are saved on this device yet. Connect to the internet and tap Retry.',
       action: FilledButton.icon(
         onPressed: onRetry,
@@ -64,11 +84,13 @@ class ContactsErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _CenteredStateScaffold(
+    final colors = NeumorphicColors.of(context);
+    return AppCenteredStateView(
       icon: Icons.error_outline,
-      iconColor: AppStatusColors.failed,
+      iconColor: colors.failed,
+      iconBackgroundColor: colors.failedBg,
       title: "Couldn't load contacts",
-      message: failure.userMessage,
+      description: failure.userMessage,
       action: FilledButton.icon(
         onPressed: onRetry,
         icon: const Icon(Icons.refresh),
@@ -86,10 +108,13 @@ class ContactsEmptyView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _CenteredStateScaffold(
+    final colors = NeumorphicColors.of(context);
+    return AppCenteredStateView(
       icon: Icons.contacts_outlined,
+      iconColor: colors.accentInk,
+      iconBackgroundColor: colors.accentSoft,
       title: 'No contacts yet',
-      message: 'Pull down or tap Refresh to load contacts.',
+      description: 'Pull down or tap Refresh to load contacts.',
       action: OutlinedButton.icon(
         onPressed: onRefresh,
         icon: const Icon(Icons.refresh),
@@ -112,10 +137,13 @@ class ContactsSearchEmptyView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _CenteredStateScaffold(
+    final colors = NeumorphicColors.of(context);
+    return AppCenteredStateView(
       icon: Icons.search_off_outlined,
+      iconColor: colors.lavenderInk,
+      iconBackgroundColor: colors.lavenderBg,
       title: 'No matching contacts',
-      message: 'No contacts match "$query".',
+      description: 'No contacts match "$query".',
       action: OutlinedButton.icon(
         onPressed: onClear,
         icon: const Icon(Icons.clear),
@@ -143,53 +171,50 @@ class ContactsPaginationFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = NeumorphicColors.of(context);
     if (isLoadingMore) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(strokeWidth: 2),
+        child: Center(
+          child: NeumorphicSurface(
+            style: NeumorphicStyle.raised,
+            borderRadius: 999,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.sm + 2,
             ),
-            const SizedBox(width: AppSpacing.md),
-            Flexible(
-              child: Text(
-                'Loading more contacts...',
-                style: theme.textTheme.bodyMedium,
-              ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Flexible(
+                  child: Text(
+                    'Loading more contacts...',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       );
     }
 
     if (failure != null) {
       return Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.md,
-        ),
-        child: Row(
-          children: [
-            const Icon(
-              Icons.warning_amber_rounded,
-              size: 18,
-              color: AppStatusColors.failed,
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Text(
-                failure!.userMessage,
-                style: theme.textTheme.bodyMedium,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            TextButton(onPressed: onRetry, child: const Text('Retry')),
-          ],
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        child: AppStatusBanner(
+          tone: AppBannerTone.failure,
+          message: failure!.userMessage,
+          actionLabel: 'Retry',
+          onAction: onRetry,
         ),
       );
     }
@@ -198,71 +223,24 @@ class ContactsPaginationFooter extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
         child: Center(
-          child: Text('All contacts loaded', style: theme.textTheme.bodyMedium),
+          child: NeumorphicSurface(
+            style: NeumorphicStyle.recessed,
+            borderRadius: 999,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.xs + 2,
+            ),
+            child: Text(
+              'All contacts loaded',
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: colors.textSecondary,
+              ),
+            ),
+          ),
         ),
       );
     }
 
     return const SizedBox(height: AppSpacing.lg);
-  }
-}
-
-class _CenteredStateScaffold extends StatelessWidget {
-  const _CenteredStateScaffold({
-    required this.icon,
-    this.iconColor,
-    required this.title,
-    required this.message,
-    required this.action,
-  });
-
-  final IconData icon;
-  final Color? iconColor;
-  final String title;
-  final String message;
-  final Widget action;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        return SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: constraints.maxHeight),
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.xl),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      icon,
-                      size: 48,
-                      color: iconColor ?? theme.colorScheme.onSurfaceVariant,
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    Text(
-                      title,
-                      style: theme.textTheme.headlineSmall,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      message,
-                      style: theme.textTheme.bodyMedium,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: AppSpacing.xl),
-                    action,
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
   }
 }

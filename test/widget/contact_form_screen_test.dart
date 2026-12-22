@@ -13,6 +13,7 @@ import 'package:contacts_manager/domain/entities/pagination_state.dart';
 import 'package:contacts_manager/domain/entities/sync_operation.dart';
 import 'package:contacts_manager/domain/repositories/contact_repository.dart';
 import 'package:contacts_manager/presentation/screens/contact_form_screen.dart';
+import 'package:contacts_manager/presentation/widgets/neumorphic_surfaces.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -596,7 +597,7 @@ void main() {
         expect(find.text('Identity'), findsOneWidget);
         expect(find.text('Contact'), findsOneWidget);
         expect(find.text('Work & Location'), findsOneWidget);
-        expect(find.byType(Card), findsNWidgets(3));
+        expect(find.byType(NeumorphicSurface), findsNWidgets(3));
 
         final scrollView = tester.widget<SingleChildScrollView>(
           find.byType(SingleChildScrollView),
@@ -606,7 +607,7 @@ void main() {
           ScrollViewKeyboardDismissBehavior.onDrag,
         );
 
-        final cardRect = tester.getRect(find.byType(Card).first);
+        final cardRect = tester.getRect(find.byType(NeumorphicSurface).first);
         expect(cardRect.width, lessThanOrEqualTo(680));
         expect(cardRect.left, greaterThan(150));
       },

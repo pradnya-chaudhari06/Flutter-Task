@@ -9,6 +9,7 @@ import 'package:contacts_manager/presentation/controllers/contact_detail_provide
 import 'package:contacts_manager/presentation/controllers/contact_form_controller.dart';
 import 'package:contacts_manager/presentation/widgets/app_centered_state_view.dart';
 import 'package:contacts_manager/presentation/widgets/app_status_banner.dart';
+import 'package:contacts_manager/presentation/widgets/neumorphic_surfaces.dart';
 import 'package:contacts_manager/presentation/widgets/responsive_content_frame.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -215,14 +216,27 @@ class _ContactFormScreenState extends ConsumerState<ContactFormScreen> {
       return;
     }
     _isDiscardDialogOpen = true;
+    final colors = NeumorphicColors.of(context);
     try {
       final discard = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('Discard changes?'),
+          icon: Center(
+            child: NeumorphicIconWell(
+              icon: Icons.edit_off_outlined,
+              size: 52,
+              iconSize: 24,
+              iconColor: colors.pending,
+              backgroundColor: colors.pendingBg,
+              circular: true,
+            ),
+          ),
+          title: const Text('Discard changes?', textAlign: TextAlign.center),
           content: const Text(
             'You have unsaved changes. Are you sure you want to discard them?',
+            textAlign: TextAlign.center,
           ),
+          actionsAlignment: MainAxisAlignment.end,
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -283,10 +297,12 @@ class _ContactFormScreenState extends ConsumerState<ContactFormScreen> {
     return asyncContact.when(
       loading: () => const _FormLoadingView(),
       error: (error, _) {
+        final colors = NeumorphicColors.of(context);
         final failure = error is AppFailure ? error : const StorageFailure();
         return AppCenteredStateView(
           icon: Icons.error_outline,
-          iconColor: AppStatusColors.failed,
+          iconColor: colors.failed,
+          iconBackgroundColor: colors.failedBg,
           title: "Couldn't load contact",
           description: failure.userMessage,
           action: FilledButton.icon(
@@ -298,9 +314,11 @@ class _ContactFormScreenState extends ConsumerState<ContactFormScreen> {
       },
       data: (contact) {
         if (contact == null) {
+          final colors = NeumorphicColors.of(context);
           return AppCenteredStateView(
             icon: Icons.person_off_outlined,
-            iconColor: Theme.of(context).colorScheme.onSurfaceVariant,
+            iconColor: colors.textSecondary,
+            iconBackgroundColor: colors.surfaceRecessed,
             title: 'Contact not found',
             description:
                 'This contact may have been deleted or is unavailable on this device.',
@@ -318,6 +336,7 @@ class _ContactFormScreenState extends ConsumerState<ContactFormScreen> {
   }
 
   Widget _buildFormScroll(BuildContext context, ContactFormState formState) {
+    final colors = NeumorphicColors.of(context);
     final validator = ref.watch(contactValidatorProvider);
     final notifier = ref.read(
       contactFormControllerProvider(widget.contactLocalId).notifier,
@@ -349,6 +368,9 @@ class _ContactFormScreenState extends ConsumerState<ContactFormScreen> {
               ],
               _FormSectionCard(
                 title: 'Identity',
+                icon: Icons.person_outline,
+                iconBg: colors.accentSoft,
+                iconColor: colors.accentInk,
                 children: [
                   TextFormField(
                     controller: _firstNameController,
@@ -386,6 +408,9 @@ class _ContactFormScreenState extends ConsumerState<ContactFormScreen> {
               const SizedBox(height: AppSpacing.lg),
               _FormSectionCard(
                 title: 'Contact',
+                icon: Icons.contact_phone_outlined,
+                iconBg: colors.lavenderBg,
+                iconColor: colors.lavenderInk,
                 children: [
                   TextFormField(
                     controller: _emailController,
@@ -422,6 +447,9 @@ class _ContactFormScreenState extends ConsumerState<ContactFormScreen> {
               const SizedBox(height: AppSpacing.lg),
               _FormSectionCard(
                 title: 'Work & Location',
+                icon: Icons.work_outline,
+                iconBg: colors.mintBg,
+                iconColor: colors.mintInk,
                 children: [
                   TextFormField(
                     controller: _companyController,
@@ -511,10 +539,13 @@ class _ContactFormScreenState extends ConsumerState<ContactFormScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (formState.isSubmitting) ...[
-                      const SizedBox(
+                      SizedBox(
                         width: 18,
                         height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Theme.of(context).colorScheme.onPrimary,
+                        ),
                       ),
                       const SizedBox(width: AppSpacing.sm),
                     ],
@@ -526,7 +557,7 @@ class _ContactFormScreenState extends ConsumerState<ContactFormScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.sm + 2),
               OutlinedButton(
                 onPressed: formState.isSubmitting ? null : _handleCancel,
                 child: const Text('Cancel'),
@@ -541,30 +572,54 @@ class _ContactFormScreenState extends ConsumerState<ContactFormScreen> {
 }
 
 class _FormSectionCard extends StatelessWidget {
-  const _FormSectionCard({required this.title, required this.children});
+  const _FormSectionCard({
+    required this.title,
+    required this.icon,
+    required this.iconBg,
+    required this.iconColor,
+    required this.children,
+  });
 
   final String title;
+  final IconData icon;
+  final Color iconBg;
+  final Color iconColor;
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              title,
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+    return NeumorphicSurface(
+      style: NeumorphicStyle.raised,
+      borderRadius: AppSpacing.radiusLg,
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              NeumorphicIconWell(
+                icon: icon,
+                size: 32,
+                iconSize: 16,
+                iconColor: iconColor,
+                backgroundColor: iconBg,
+                borderRadius: AppSpacing.radiusSm,
               ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            ...children,
-          ],
-        ),
+              const SizedBox(width: AppSpacing.sm + 2),
+              Expanded(
+                child: Text(
+                  title,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md + 2),
+          ...children,
+        ],
       ),
     );
   }
@@ -579,17 +634,31 @@ class _FormLoadingView extends StatelessWidget {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const CircularProgressIndicator(),
-            const SizedBox(height: AppSpacing.lg),
-            Text(
-              'Loading contact...',
-              style: theme.textTheme.bodyMedium,
-              textAlign: TextAlign.center,
-            ),
-          ],
+        child: NeumorphicSurface(
+          style: NeumorphicStyle.raised,
+          borderRadius: AppSpacing.radiusXl,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.xl + 8,
+            vertical: AppSpacing.xl,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(
+                width: 32,
+                height: 32,
+                child: CircularProgressIndicator(strokeWidth: 2.8),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              Text(
+                'Loading contact...',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -12,6 +12,7 @@ import 'package:contacts_manager/domain/entities/pagination_state.dart';
 import 'package:contacts_manager/domain/entities/sync_operation.dart';
 import 'package:contacts_manager/domain/repositories/contact_repository.dart';
 import 'package:contacts_manager/presentation/screens/contacts_list_screen.dart';
+import 'package:contacts_manager/presentation/widgets/contact_list_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -413,6 +414,15 @@ void main() {
 
         expect(tester.takeException(), isNull);
         expect(find.text('आरव शर्मा'), findsOneWidget);
+        await tester.scrollUntilVisible(
+          find.text('太郎 山田'),
+          100,
+          scrollable: find.descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          ),
+        );
+        expect(tester.takeException(), isNull);
         expect(find.text('太郎 山田'), findsOneWidget);
       },
     );
@@ -845,7 +855,7 @@ void main() {
         expect(searchRect.width, lessThanOrEqualTo(680));
         expect(searchRect.left, greaterThan(150));
 
-        final cardRect = tester.getRect(find.byType(Card).first);
+        final cardRect = tester.getRect(find.byType(ContactListTile).first);
         expect(cardRect.width, lessThanOrEqualTo(680));
         expect(cardRect.left, greaterThan(150));
       },

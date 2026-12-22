@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:contacts_manager/app/router.dart';
+import 'package:contacts_manager/app/theme/theme_mode_controller.dart';
 import 'package:contacts_manager/core/network/connectivity_service.dart';
 import 'package:contacts_manager/core/network/dio_client.dart';
 import 'package:contacts_manager/core/utils/clock.dart';
@@ -20,6 +21,7 @@ import 'package:contacts_manager/domain/usecases/watch_contact_by_id_usecase.dar
 import 'package:contacts_manager/domain/usecases/watch_contacts_usecase.dart';
 import 'package:contacts_manager/domain/validation/contact_validator.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -196,3 +198,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   ref.onDispose(router.dispose);
   return router;
 });
+
+/// Provides persistent local storage for the user's [ThemeMode] preference.
+final themePreferenceStoreProvider = Provider<ThemePreferenceStore>((ref) {
+  return FileThemePreferenceStore();
+});
+
+/// Provides reactive, persisted [ThemeMode] state (defaults to system).
+final themeModeProvider = NotifierProvider<ThemeModeController, ThemeMode>(
+  ThemeModeController.new,
+);
